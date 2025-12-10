@@ -1,0 +1,74 @@
+services:
+  django_app:
+    build:
+      context: ./django_clerk
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./django_clerk/src:/app
+    ports:
+      - "8888:8888"
+    env_file:
+      - .env.backend.local
+    develop:
+      watch:
+        - action: rebuild
+          path: django_clerk/Dockerfile.dev
+        - action: rebuild
+          path: django_clerk/requirements.txt
+  fastapi_app:
+    build:
+      context: ./fastapi_clerk
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./fastapi_clerk/src:/app
+    env_file:
+      - .env.backend.local
+    ports:
+      - 8000:8000
+    develop:
+      watch:
+        - action: rebuild
+          path: fastapi_clerk/Dockerfile.dev
+        - action: rebuild
+          path: fastapi_clerk/requirements.txt
+  nextjs_app:
+    build:
+      context: ./nextjs_clerk
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./nextjs_clerk:/app
+
+    working_dir: /app
+    env_file:
+      - .env.nextjs.local
+    ports:
+      - 3000:3000
+    environment:
+      - NODE_ENV=development
+      - HOST=0.0.0.0
+    develop:
+      watch:
+        - action: rebuild
+          path: nextjs_clerk/Dockerfile.dev
+        - action: rebuild
+          path: nextjs_clerk/package.json
+  react_app:
+    build:
+      context: ./react_clerk
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./react_clerk/index.html:/app/index.html
+      - ./react_clerk/src:/app/src
+      - ./react_clerk/public:/app/public
+    ports:
+      - "5173:5173"
+    env_file:
+      - .env
+    develop:
+      watch:
+        - action: rebuild
+          path: react_clerk/Dockerfile.dev
+        - action: rebuild
+          path: react_clerk/package.json
+        - action: rebuild
+          path: react_clerk/vite.config.js
