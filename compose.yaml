@@ -31,13 +31,18 @@ services:
           path: fastapi_clerk/Dockerfile.dev
         - action: rebuild
           path: fastapi_clerk/requirements.txt
+
   nextjs_app:
     build:
       context: ./nextjs_clerk
       dockerfile: Dockerfile.dev
     volumes:
-      - ./nextjs_clerk:/app
-
+      - ./nextjs_clerk/public:/app/public
+      - ./nextjs_clerk/src/:/app/src/
+      - ./nextjs_clerk/package.json:/app/package.json
+      - ./nextjs_clerk/tsconfig.json:/app/tsconfig.json
+      - ./nextjs_clerk/next.config.ts:/app/next.config.ts
+      - ./nextjs_clerk/postcss.config.mjs:/app/postcss.config.mjs
     working_dir: /app
     env_file:
       - .env.nextjs.local
@@ -46,12 +51,14 @@ services:
     environment:
       - NODE_ENV=development
       - HOST=0.0.0.0
+      - WATCHPACK_POLLING=true
     develop:
       watch:
         - action: rebuild
           path: nextjs_clerk/Dockerfile.dev
         - action: rebuild
           path: nextjs_clerk/package.json
+
   react_app:
     build:
       context: ./react_clerk
@@ -71,4 +78,6 @@ services:
         - action: rebuild
           path: react_clerk/package.json
         - action: rebuild
-          path: react_clerk/vite.config.js
+          path: react_clerk/vite.config.ts
+    environment:
+      - CHOKIDAR_USEPOLLING=true

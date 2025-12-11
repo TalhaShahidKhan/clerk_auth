@@ -1,0 +1,6 @@
+FROM node:lts-slim
+RUN npm install -g npm
+COPY . /app
+WORKDIR /app
+RUN npm install
+CMD ["npm", "run", "dev"]
